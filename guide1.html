@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Pro를 쓰는데도 왜 한도가 부족할까 | AI Central Brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cream:        #f5f2ec;
+      --cream-dark:   #ede9e1;
+      --cream-deeper: #e4dfd5;
+      --ink:          #1a1814;
+      --ink-mid:      #3a3530;
+      --ink-light:    #7a7268;
+      --orange:       #c4521a;
+      --orange-light: #e8824e;
+      --orange-pale:  #fdf0e8;
+      --rule:         #d4cfc6;
+      --success-bg:   #edf5e8;
+      --success-fg:   #2d6a1f;
+      --danger-bg:    #fdf0ec;
+      --danger-fg:    #a8310d;
+      --info-bg:      #edf2fb;
+      --info-fg:      #1a4a9e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Noto Serif KR', serif;
+      font-size: 16px;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrapper { max-width: 680px; margin: 0 auto; padding: 0 0 80px; }
+
+    /* ── top banner ── */
+    .top-banner {
+      background: var(--ink);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .top-banner .brand {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .top-banner .series-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange-light);
+      border: 1px solid var(--orange-light);
+      padding: 3px 8px;
+      border-radius: 2px;
+    }
+
+    /* ── series nav ── */
+    .series-nav {
+      background: var(--ink-mid);
+      padding: 10px 40px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .series-nav .nav-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-right: 4px;
+    }
+    .series-nav .pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 20px;
+      color: #aaa;
+      background: rgba(255,255,255,0.07);
+    }
+    .series-nav .pill.active { background: var(--orange); color: #fff; }
+
+    /* ── hero ── */
+    .hero {
+      padding: 52px 40px 44px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .hero .kicker {
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 38px;
+      line-height: 1.25;
+      color: var(--ink);
+      font-weight: 400;
+      margin-bottom: 22px;
+      letter-spacing: -0.01em;
+    }
+    .hero h1 em { font-style: italic; color: var(--orange); }
+    .hero .subtitle {
+      font-size: 15.5px;
+      color: var(--ink-mid);
+      line-height: 1.75;
+      max-width: 560px;
+    }
+
+    /* ── hook section ── */
+    .hook-section {
+      background: var(--orange);
+      padding: 32px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hook-section::before {
+      content: '"';
+      font-family: 'Instrument Serif', serif;
+      font-size: 180px;
+      line-height: 1;
+      color: rgba(255,255,255,0.12);
+      position: absolute;
+      top: -20px;
+      left: 24px;
+      pointer-events: none;
+    }
+    .hook-section .hook-text {
+      font-family: 'Instrument Serif', serif;
+      font-size: 22px;
+      line-height: 1.5;
+      color: #fff;
+      font-style: italic;
+      position: relative;
+      z-index: 1;
+    }
+    .hook-section .hook-attr {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-top: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── section ── */
+    .section {
+      padding: 48px 40px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section:last-child { border-bottom: none; }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    .section-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1.35;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .lead-text {
+      font-size: 16px;
+      color: var(--ink-mid);
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+
+    p { margin-bottom: 1rem; }
+    p:last-child { margin-bottom: 0; }
+
+    h3 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--ink);
+      margin: 2rem 0 0.8rem;
+    }
+
+    /* ── stat grid ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--rule);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+    }
+    .stat-card {
+      background: var(--cream);
+      padding: 1.2rem 1.2rem;
+    }
+    .stat-label-sm {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 0.4rem;
+    }
+    .stat-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--orange);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+    .stat-note { font-size: 12px; color: var(--ink-light); }
+
+    /* ── data table ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 1.5rem 0;
+    }
+    .data-table th {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--ink);
+      padding: 0.6rem 0.9rem;
+      text-align: left;
+    }
+    .data-table td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-mid);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr.hl td { font-weight: 600; color: var(--ink); }
+    .data-table .mono { font-family: 'DM Mono', monospace; font-size: 13px; }
+    .data-table .val { color: var(--orange); font-weight: 600; font-family: 'DM Mono', monospace; }
+
+    /* ── insight box ── */
+    .insight {
+      background: var(--cream-dark);
+      border-left: 3px solid var(--orange);
+      padding: 1rem 1.2rem;
+      border-radius: 0 4px 4px 0;
+      margin: 1.2rem 0;
+      font-size: 14.5px;
+      color: var(--ink-mid);
+      line-height: 1.7;
+    }
+
+    /* ── flow list ── */
+    .flow-list { list-style: none; margin: 1.2rem 0; }
+    .flow-list li {
+      display: flex;
+      gap: 0.8rem;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 14.5px;
+      color: var(--ink-mid);
+    }
+    .flow-list li:last-child { border-bottom: none; }
+    .flow-arrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--orange);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    /* ── compare grid ── */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.2rem 0;
+    }
+    .compare-card {
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .compare-card-header {
+      background: var(--cream-dark);
+      padding: 0.6rem 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      border-bottom: 1px solid var(--rule);
+    }
+    .compare-card-body { padding: 0.8rem 1rem; background: var(--cream); }
+    .compare-item {
+      font-size: 13.5px;
+      color: var(--ink-mid);
+      padding: 0.3rem 0;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      gap: 0.5rem;
+    }
+    .compare-item:last-child { border-bottom: none; }
+    .ci-o { color: var(--success-fg); font-size: 11px; margin-top: 3px; }
+    .ci-x { color: var(--danger-fg); font-size: 11px; margin-top: 3px; }
+
+    /* ── compare table ── */
+    .judge-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin: 1.2rem 0;
+    }
+    .judge-table th {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--ink);
+      padding: 0.6rem 0.9rem;
+      text-align: left;
+    }
+    .judge-table th.good-h { background: #2d6a1f; }
+    .judge-table th.bad-h  { background: #8b3a10; }
+    .judge-table td {
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-mid);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    .judge-table tr:last-child td { border-bottom: none; }
+    .judge-table td.row-label { font-weight: 600; color: var(--ink); font-size: 13px; }
+    .judge-table td.good-cell { background: var(--success-bg); }
+    .judge-table td.bad-cell  { background: var(--danger-bg); }
+
+    /* ── badge ── */
+    .badge {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-weight: 500;
+    }
+    .badge-ok  { background: var(--success-bg); color: var(--success-fg); }
+    .badge-ng  { background: var(--danger-bg);  color: var(--danger-fg); }
+
+    /* ── glossary ── */
+    .glossary {
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+    }
+    .glossary-header {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 0.55rem 1.2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .glossary-item {
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 1rem;
+    }
+    .glossary-item:last-child { border-bottom: none; }
+    .glossary-term {
+      font-family: 'DM Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--orange);
+      line-height: 1.5;
+      padding-top: 2px;
+    }
+    .glossary-def { font-size: 13.5px; color: var(--ink-mid); line-height: 1.65; }
+    .glossary-where {
+      font-size: 12px;
+      color: var(--ink-light);
+      margin-top: 0.35rem;
+      font-style: italic;
+      border-top: 1px solid var(--rule);
+      padding-top: 0.3rem;
+    }
+
+    /* ── workflow ── */
+    .workflow { margin: 1.5rem 0; }
+    .workflow-step {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      align-items: flex-start;
+    }
+    .workflow-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--cream);
+      background: var(--ink);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .workflow-content h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+      color: var(--ink);
+    }
+    .workflow-content p { font-size: 13.5px; color: var(--ink-mid); margin: 0; line-height: 1.6; }
+
+    /* ── pullquote ── */
+    .pullquote {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 22px;
+      line-height: 1.5;
+      color: var(--ink);
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+      padding: 1.4rem 0 1.2rem;
+      margin: 2rem 0;
+    }
+    .pullquote-src {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-style: normal;
+      color: var(--ink-light);
+      margin-top: 0.5rem;
+    }
+
+    /* ── bottom banner (CTA) ── */
+    .bottom-banner {
+      background: var(--orange-pale);
+      border: 1px solid #f0cbb5;
+      border-radius: 4px;
+      padding: 32px 36px;
+      margin: 48px 40px 0;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    .bottom-banner .icon { font-size: 32px; flex-shrink: 0; }
+    .bottom-banner .banner-text .banner-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .bottom-banner .banner-text .banner-desc {
+      font-size: 13.5px;
+      color: var(--ink-mid);
+      line-height: 1.65;
+    }
+    .bottom-banner .banner-text .banner-link {
+      display: inline-block;
+      margin-top: 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange);
+      text-decoration: none;
+      border-bottom: 1px solid var(--orange);
+      padding-bottom: 1px;
+    }
+
+    /* ── footer ── */
+    .footer {
+      padding: 32px 40px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--rule);
+      margin-top: 48px;
+    }
+    .footer .footer-brand {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+    .footer .footer-issue {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--cream-deeper);
+      background: var(--ink-mid);
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    code {
+      font-family: 'DM Mono', monospace;
+      font-size: 12.5px;
+      background: var(--cream-dark);
+      padding: 1px 5px;
+      border-radius: 2px;
+      color: var(--orange);
+    }
+
+    .term { border-bottom: 1px dashed var(--orange); font-weight: 600; color: var(--ink); }
+
+    @media (max-width: 520px) {
+      .top-banner { padding: 16px 20px; }
+      .hero { padding: 36px 20px 32px; }
+      .hero h1 { font-size: 28px; }
+      .hook-section { padding: 24px 20px; }
+      .section { padding: 36px 20px; }
+      .stat-grid { grid-template-columns: 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .glossary-item { grid-template-columns: 1fr; gap: 0.3rem; }
+      .bottom-banner { flex-direction: column; padding: 24px 20px; margin: 36px 20px 0; }
+      .footer { padding: 24px 20px 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- TOP BANNER -->
+  <div class="top-banner">
+    <span class="brand">AI Central Brief</span>
+    <span class="series-tag">실전 가이드 시리즈</span>
+  </div>
+
+  <!-- SERIES NAV -->
+  <div class="series-nav">
+    <span class="nav-label">Series</span>
+    <span class="pill active">01 · 지금 읽는 글</span>
+    <span class="pill">02 · 채팅창 vs Claude Code</span>
+    <span class="pill">03 · 토큰 절약 습관</span>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="kicker">Claude 실전 가이드 · 1편</div>
+    <h1>Claude Pro를 쓰는데도<br><em>왜 한도가</em><br>부족할까</h1>
+    <p class="subtitle">실제 사용 데이터 $45.45를 분석해서 밝혀낸 구조적 원인과, 지금 당장 바꿀 수 있는 워크플로우</p>
+  </div>
+
+  <!-- HOOK -->
+  <div class="hook-section">
+    <p class="hook-text">Pro가 부족한 게 아니라<br>사용 구조가 문제였다.</p>
+    <p class="hook-attr">AI Central Brief · 실전 가이드 핵심 인사이트</p>
+  </div>
+
+  <!-- 리드 -->
+  <div class="section">
+    <div class="section-label">들어가며</div>
+    <p class="lead-text">"Pro인데 왜 이렇게 빨리 한도가 찬다"는 불만은 매일 온라인에 올라옵니다. 대부분의 답변은 "더 짧게 써라" 수준에 머뭅니다. 이 가이드는 다릅니다. 실제 사용 데이터를 뜯어보면, 문제는 플랜이 아니라 세션 구조에 있었습니다.</p>
+  </div>
+
+  <!-- 용어 사전 -->
+  <div class="section">
+    <div class="section-label">이 가이드에서 쓰는 용어</div>
+    <h2 class="section-title">먼저 알아두면 좋은 개념들</h2>
+    <div class="glossary">
+      <div class="glossary-header">용어 사전 — Glossary</div>
+      <div class="glossary-item">
+        <div class="glossary-term">토큰 (Token)</div>
+        <div class="glossary-def">Claude가 텍스트를 읽고 쓰는 단위입니다. 한국어는 대략 한 글자가 1~2토큰, 영어 단어 하나가 약 1토큰입니다. Claude는 내가 보낸 메시지(Input 토큰)를 읽고, 답변(Output 토큰)을 생성합니다. 토큰이 많이 쌓일수록 사용 한도가 빨리 줄어듭니다.
+          <div class="glossary-where">어디서 확인? claude.ai 우측 상단 프로필 → Settings → Usage</div>
+        </div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Artifact (아티팩트)</div>
+        <div class="glossary-def">Claude 채팅창 오른쪽에 뜨는 미리보기 패널입니다. 편리해 보이지만 생성될 때마다 코드 전체가 Output 토큰으로 계산됩니다.
+          <div class="glossary-where">어디서? 채팅창에서 코드나 HTML 요청 시 오른쪽 패널에 자동 표시. 설정: 우측 상단 프로필 → Settings → Feature preview</div>
+        </div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Cache Create / Cache Read</div>
+        <div class="glossary-def"><strong>Cache Create</strong>는 큰 파일을 처음 저장할 때 발생하는 비용(일반 Input보다 25% 비쌈), <strong>Cache Read</strong>는 저장된 내용을 다시 읽을 때 발생하는 비용(90% 저렴)입니다. 새 세션마다 Cache Create가 반복됩니다.
+          <div class="glossary-where">확인: claude.ai Settings → Usage에서 소모량 확인 가능</div>
+        </div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">컨텍스트 창</div>
+        <div class="glossary-def">Claude가 한 번에 기억할 수 있는 대화의 양입니다. Sonnet 기준 200,000토큰(A4 약 500장). 대화가 길어질수록 매 메시지마다 처리 비용이 기하급수적으로 증가합니다.
+          <div class="glossary-where">세션을 새로 시작하면 컨텍스트가 초기화됩니다.</div>
+        </div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Claude Code Desktop</div>
+        <div class="glossary-def">채팅창과 별개로 설치하는 전용 코딩 앱입니다. 파일 직접 읽기·쓰기, 코드 실행, 오류 자동 수정, 내장 브라우저 미리보기를 지원합니다.
+          <div class="glossary-where">설치: claude.ai/download → macOS/Windows. Pro 플랜 이상 필요.</div>
+        </div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">PRD</div>
+        <div class="glossary-def">Product Requirements Document. 만들 것의 기능 범위, 예외처리, 완료 기준을 미리 정리한 기획 문서입니다. 코드 작업 전에 채팅창에서 먼저 작성합니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 데이터 -->
+  <div class="section">
+    <div class="section-label">01 — 데이터가 말하는 것</div>
+    <h2 class="section-title">$45.45, 그 안에서 무슨 일이 일어났나</h2>
+    <p class="lead-text">아래는 실제 Claude 사용 데이터입니다. 숫자만 보면 그냥 많이 쓴 것처럼 보입니다. 그런데 안을 들여다보면 전혀 다른 이야기가 나옵니다.</p>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label-sm">총 누적 비용</div>
+        <div class="stat-value">$45.45</div>
+        <div class="stat-note">7개 프로젝트 / 42세션</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label-sm">Output / Input 비율</div>
+        <div class="stat-value">13 : 1</div>
+        <div class="stat-note">정상은 2~4 : 1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label-sm">단일 세션 최고 비용</div>
+        <div class="stat-value">$14.95</div>
+        <div class="stat-note">1세션 / 213메시지</div>
+      </div>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr><th>순위</th><th>프로젝트</th><th>세션</th><th>메시지</th><th>비용</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hl"><td>1</td><td>Claude Cowork (현재)</td><td class="mono">15</td><td class="mono">919</td><td class="val">$23.63</td></tr>
+        <tr><td>2</td><td>OCTOPUS</td><td class="mono">1</td><td class="mono">213</td><td class="val">$14.95</td></tr>
+        <tr><td>3</td><td>Claude Cowork (하위경로)</td><td class="mono">1</td><td class="mono">114</td><td class="val">$1.97</td></tr>
+      </tbody>
+    </table>
+
+    <p class="lead-text">2순위 OCTOPUS가 핵심입니다. <strong>세션 1개</strong>에서 $14.95. 15세션짜리 1위 프로젝트의 세션당 평균이 $1.57인데, 세션 하나가 그것의 10배입니다. 이건 작업량의 문제가 아닙니다. <strong>한 세션 안에서 무슨 일이 일어났느냐</strong>의 문제입니다.</p>
+  </div>
+
+  <!-- 병목 -->
+  <div class="section">
+    <div class="section-label">02 — 병목의 구조</div>
+    <h2 class="section-title">세 가지 원인이 서로를 악화시킨다</h2>
+
+    <h3>① Output 토큰 폭발</h3>
+    <p class="lead-text">Output/Input 비율이 <strong>13:1</strong>입니다. 정상은 2~4:1입니다. <span class="term">Output 토큰</span> 단가는 Input의 5배(Sonnet 기준 $3 → $15/백만 토큰)입니다. 비용과 한도를 동시에 폭발시키는 주범입니다.</p>
+    <div class="insight"><strong>왜 이렇게 됐나:</strong> 채팅창에서 HTML 코드를 작업하면, 수정 1줄을 위해 1000줄짜리 코드가 통째로 Output으로 계산됩니다. <span class="term">Artifact</span> 미리보기가 편리해 보여서 그냥 진행하게 되는데, 그 편리함의 비용이 여기에 쌓입니다.</div>
+
+    <h3>② 1세션 213메시지 — 컨텍스트 누적 폭탄</h3>
+    <p class="lead-text">Claude는 <span class="term">컨텍스트 창</span>(대화 히스토리 전체)을 매 메시지마다 다시 읽습니다. 213번째 메시지는 3번째보다 수십 배 비쌉니다.</p>
+
+    <h3>③ 세션마다 Cache Create 반복</h3>
+    <p class="lead-text">새 세션을 열 때마다 인계 프롬프트 + 대형 코드 파일이 다시 <span class="term">캐싱(Cache Create)</span>됩니다. 세션을 나눠도 비용 구조는 리셋되지 않습니다.</p>
+  </div>
+
+  <!-- 풀쿼트 -->
+  <div class="section" style="border-bottom: none; padding-bottom: 0;">
+    <blockquote class="pullquote">
+      "Pro가 부족한 게 아니라, 세션 구조가 Pro 한도를 비효율적으로 소모하고 있는 것이다."
+      <div class="pullquote-src">— 실제 데이터 분석에서 도출된 결론</div>
+    </blockquote>
+  </div>
+
+  <!-- 근본 원인 -->
+  <div class="section">
+    <div class="section-label">03 — 근본 원인</div>
+    <h2 class="section-title">Artifact 미리보기가 만든 착시</h2>
+    <p class="lead-text"><span class="term">Artifact</span>란 Claude 채팅창 오른쪽에 자동으로 뜨는 미리보기 패널입니다. 미리보기가 보이니까 "작동하는 것처럼" 느껴집니다. 하지만 채팅창에는 실제 실행 환경이 없어서 오류가 계속 나고, 오류를 잡으려면 전체 코드를 다시 출력해야 합니다.</p>
+
+    <ul class="flow-list">
+      <li><span class="flow-arrow">→</span><span>채팅창에서 코드 작업 시작. Artifact 미리보기 때문에 그냥 진행</span></li>
+      <li><span class="flow-arrow">→</span><span>HTML 전체가 Output 토큰으로 소모됨</span></li>
+      <li><span class="flow-arrow">→</span><span>실행 환경 없음 → 오류 발생 → 같은 세션에서 디버깅 반복 → 메시지 누적</span></li>
+      <li><span class="flow-arrow">→</span><span>인계 프롬프트 작성 → 새 세션 시작</span></li>
+      <li><span class="flow-arrow">→</span><span>새 세션에서 대형 파일 + 인계 프롬프트 → Cache Create 재발생</span></li>
+      <li><span class="flow-arrow">→</span><span>또 Artifact 생성 → 또 전체 Output → 루프 재시작</span></li>
+    </ul>
+    <div class="insight">인계 프롬프트 패턴이 증상을 완화했지만, 채팅창에서 코드 작업을 하는 한 루프는 재시작됩니다.</div>
+  </div>
+
+  <!-- 해결책 -->
+  <div class="section">
+    <div class="section-label">04 — 해결책</div>
+    <h2 class="section-title">채팅창과 Claude Code의 역할을 나눠라</h2>
+    <p class="lead-text">판단 기준은 하나입니다. <strong>"이 작업이 파일을 만들거나 실행이 필요한가?"</strong> Yes면 Claude Code, No면 채팅창.</p>
+
+    <div class="compare-grid">
+      <div class="compare-card">
+        <div class="compare-card-header">채팅창이 할 일</div>
+        <div class="compare-card-body">
+          <div class="compare-item"><span class="ci-o">●</span><span>구조 설계 / 기능 정의</span></div>
+          <div class="compare-item"><span class="ci-o">●</span><span>PRD 작성 / 방향 논의</span></div>
+          <div class="compare-item"><span class="ci-o">●</span><span>오류 원인 분석</span></div>
+          <div class="compare-item"><span class="ci-o">●</span><span>결과 리뷰 후 재설계</span></div>
+          <div class="compare-item"><span class="ci-x">✕</span><span>코드 직접 생성 · 수정</span></div>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-card-header">Claude Code가 할 일</div>
+        <div class="compare-card-body">
+          <div class="compare-item"><span class="ci-o">●</span><span>파일 직접 읽기·쓰기</span></div>
+          <div class="compare-item"><span class="ci-o">●</span><span>코드 실행 + 오류 자동 수정</span></div>
+          <div class="compare-item"><span class="ci-o">●</span><span>수정 부분만 교체</span></div>
+          <div class="compare-item"><span class="ci-o">●</span><span>미리보기 + 브라우저 조작</span></div>
+          <div class="compare-item"><span class="ci-x">✕</span><span>전략·방향 논의</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Claude Code Desktop 미리보기는 채팅창과 다르다</h3>
+    <p class="lead-text"><span class="term">Claude Code Desktop</span> 설치: <code>claude.ai/download</code> → Pro 플랜 이상 필요</p>
+
+    <table class="judge-table">
+      <thead>
+        <tr><th>항목</th><th class="good-h">채팅창 Artifact</th><th class="bad-h">Claude Code Desktop</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="row-label">미리보기</td><td class="good-cell">보기만 가능</td><td class="bad-cell"><span class="badge badge-ok">클릭·폼 입력까지 가능</span></td></tr>
+        <tr><td class="row-label">오류 처리</td><td class="good-cell">사람이 직접 말해야 함</td><td class="bad-cell"><span class="badge badge-ok">Claude가 자동 수정</span></td></tr>
+        <tr><td class="row-label">코드 출력</td><td class="good-cell"><span class="badge badge-ng">전체 재출력</span></td><td class="bad-cell"><span class="badge badge-ok">수정 부분만 교체</span></td></tr>
+        <tr><td class="row-label">토큰 효율</td><td class="good-cell"><span class="badge badge-ng">매우 낮음</span></td><td class="bad-cell"><span class="badge badge-ok">높음</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 워크플로우 -->
+  <div class="section">
+    <div class="section-label">05 — 권장 워크플로우</div>
+    <h2 class="section-title">이렇게 바꾸면 된다</h2>
+    <div class="workflow">
+      <div class="workflow-step">
+        <div class="workflow-num">01</div>
+        <div class="workflow-content">
+          <h4>채팅창 — PRD 완성</h4>
+          <p>기능 범위 / 예외처리 / 완료 기준 확정. 코드는 한 줄도 쓰지 않습니다. 방향이 명확해진 다음 Claude Code로 이관합니다.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-num">02</div>
+        <div class="workflow-content">
+          <h4>Claude Code — 실행·수정·미리보기</h4>
+          <p>"지금 막힌 게 코드 문제인가, 설계 문제인가?" 코드 문제면 진행, 설계 문제면 채팅창으로 복귀합니다.</p>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="workflow-num">03</div>
+        <div class="workflow-content">
+          <h4>채팅창 — 방향 재설계 후 반복</h4>
+          <p>이 감지 타이밍이 빠를수록 토큰 낭비가 줄어듭니다. Claude Code로 다시 이관하고 반복합니다.</p>
+        </div>
+      </div>
+    </div>
+    <div class="insight">지금 $45.45가 나온 작업의 상당 부분이 이 워크플로우로 진행했다면 $5~10 안에 끝났을 가능성이 높습니다.</div>
+  </div>
+
+  <!-- 마무리 -->
+  <div class="section">
+    <div class="section-label">마치며</div>
+    <h2 class="section-title">도구의 문제가 아니라 사용 방식의 문제다</h2>
+    <p class="lead-text">Claude Pro는 충분히 강력합니다. 문제는 채팅창이 코드 실행 환경을 흉내낼 수 있다는 착시에서 비롯됩니다. 채팅창은 설계와 논의의 공간, Claude Code는 실행의 공간. 이 구분 하나가 워크플로우 전체를 바꿉니다.</p>
+  </div>
+
+  <!-- CTA -->
+  <div class="bottom-banner">
+    <div class="icon">✉</div>
+    <div class="banner-text">
+      <div class="banner-title">AI Central Brief 뉴스레터 구독</div>
+      <div class="banner-desc">매주 Claude를 더 잘 쓰는 법, AI 툴 실전 인사이트를 정리해서 보내드립니다. 2편·3편도 아카이브에서 읽을 수 있어요.</div>
+      <a class="banner-link" href="https://maily.so/aicentralbrief" target="_blank">MAILY.SO/AICENTRALBRIEF →</a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span class="footer-brand">AI Central Brief</span>
+    <span class="footer-issue">Guide · Vol.01</span>
+  </div>
+
+</div>
+</body>
+</html>

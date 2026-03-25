@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>토큰을 아끼면 Claude Pro가 2배로 늘어난다 | AI Central Brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cream:       #f5f2ec;
+      --cream-dark:  #ede9e1;
+      --cream-deeper:#e4dfd5;
+      --ink:         #1a1814;
+      --ink-mid:     #3a3530;
+      --ink-light:   #7a7268;
+      --orange:      #c4521a;
+      --orange-light:#e8824e;
+      --orange-pale: #fdf0e8;
+      --rule:        #d4cfc6;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Noto Serif KR', serif;
+      font-size: 16px;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── wrapper ── */
+    .wrapper {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 0 80px;
+    }
+
+    /* ── top banner (black) ── */
+    .top-banner {
+      background: var(--ink);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .top-banner .brand {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .top-banner .series-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange-light);
+      border: 1px solid var(--orange-light);
+      padding: 3px 8px;
+      border-radius: 2px;
+    }
+
+    /* ── series nav strip ── */
+    .series-nav {
+      background: var(--ink-mid);
+      padding: 10px 40px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .series-nav .nav-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-right: 4px;
+    }
+    .series-nav .pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 20px;
+      color: #aaa;
+      background: rgba(255,255,255,0.07);
+    }
+    .series-nav .pill.active {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    /* ── hero ── */
+    .hero {
+      padding: 52px 40px 44px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .hero .kicker {
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 38px;
+      line-height: 1.25;
+      color: var(--ink);
+      font-weight: 400;
+      margin-bottom: 22px;
+      letter-spacing: -0.01em;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--orange);
+    }
+    .hero .subtitle {
+      font-size: 15.5px;
+      color: var(--ink-mid);
+      line-height: 1.75;
+      max-width: 560px;
+    }
+
+    /* ── orange hook section ── */
+    .hook-section {
+      background: var(--orange);
+      padding: 32px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hook-section::before {
+      content: '"';
+      font-family: 'Instrument Serif', serif;
+      font-size: 180px;
+      line-height: 1;
+      color: rgba(255,255,255,0.12);
+      position: absolute;
+      top: -20px;
+      left: 24px;
+      pointer-events: none;
+    }
+    .hook-section .hook-text {
+      font-family: 'Instrument Serif', serif;
+      font-size: 22px;
+      line-height: 1.5;
+      color: #fff;
+      font-style: italic;
+      position: relative;
+      z-index: 1;
+    }
+    .hook-section .hook-attr {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-top: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── section wrapper ── */
+    .section {
+      padding: 48px 40px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section:last-child { border-bottom: none; }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    .section-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1.35;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .lead-text {
+      font-size: 15px;
+      color: var(--ink-mid);
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    /* ── habit card ── */
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .habit-card {
+      background: #fff;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+    .habit-card:hover {
+      box-shadow: 0 4px 20px rgba(26,24,20,0.08);
+    }
+
+    .habit-card-header {
+      padding: 20px 24px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--cream-dark);
+    }
+    .habit-number {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--orange);
+      background: var(--orange-pale);
+      border: 1px solid #f0cbb5;
+      padding: 4px 8px;
+      border-radius: 2px;
+      white-space: nowrap;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .habit-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .habit-title .reason {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--ink-light);
+      margin-top: 4px;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .habit-card-body {
+      padding: 20px 24px 22px;
+    }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .compare-box {
+      border-radius: 3px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .compare-box.bad {
+      background: #fdf5f3;
+      border-left: 3px solid #e0957a;
+    }
+    .compare-box.good {
+      background: #f3f8f4;
+      border-left: 3px solid #5a9e6f;
+    }
+    .compare-box .compare-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+    .compare-box.bad .compare-label { color: #c05a40; }
+    .compare-box.good .compare-label { color: #3d7a53; }
+    .compare-box .compare-body {
+      color: var(--ink-mid);
+    }
+    .compare-box .compare-body strong {
+      color: var(--ink);
+    }
+
+    .habit-insight {
+      font-size: 13px;
+      color: var(--ink-light);
+      line-height: 1.7;
+      padding: 10px 14px;
+      background: var(--cream);
+      border-radius: 3px;
+      border-left: 2px solid var(--cream-deeper);
+      font-style: italic;
+    }
+
+    /* ── divider ── */
+    .ornament-divider {
+      text-align: center;
+      padding: 10px 0 6px;
+      color: var(--rule);
+      font-size: 18px;
+      letter-spacing: 8px;
+    }
+
+    /* ── checklist ── */
+    .checklist-wrap {
+      background: var(--ink);
+      border-radius: 4px;
+      padding: 36px 36px 32px;
+    }
+    .checklist-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: #fff;
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+    .checklist-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 28px;
+    }
+    .checklist-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      align-items: flex-start;
+    }
+    .checklist-item:last-child { border-bottom: none; }
+    .check-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--orange-light);
+      background: rgba(196,82,26,0.18);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .check-content .check-action {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+    .check-content .check-detail {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.6;
+    }
+
+    /* ── bottom banner ── */
+    .bottom-banner {
+      background: var(--orange-pale);
+      border: 1px solid #f0cbb5;
+      border-radius: 4px;
+      padding: 32px 36px;
+      margin: 48px 40px 0;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    .bottom-banner .icon {
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+    .bottom-banner .banner-text .banner-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .bottom-banner .banner-text .banner-desc {
+      font-size: 13.5px;
+      color: var(--ink-mid);
+      line-height: 1.65;
+    }
+    .bottom-banner .banner-text .banner-link {
+      display: inline-block;
+      margin-top: 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--orange);
+      text-decoration: none;
+      border-bottom: 1px solid var(--orange);
+      padding-bottom: 1px;
+    }
+
+    /* ── footer ── */
+    .footer {
+      padding: 32px 40px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--rule);
+      margin-top: 48px;
+    }
+    .footer .footer-brand {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+    .footer .footer-issue {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--cream-deeper);
+      background: var(--ink-mid);
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    /* ── print/export ── */
+    @media print {
+      body { background: #fff; }
+      .wrapper { max-width: 100%; }
+    }
+
+    @media (max-width: 520px) {
+      .top-banner { padding: 16px 20px; }
+      .hero { padding: 36px 20px 32px; }
+      .hero h1 { font-size: 28px; }
+      .hook-section { padding: 24px 20px; }
+      .section { padding: 36px 20px; }
+      .compare-row { grid-template-columns: 1fr; }
+      .bottom-banner { flex-direction: column; padding: 24px 20px; margin: 36px 20px 0; }
+      .footer { padding: 24px 20px 0; }
+      .checklist-wrap { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- ── TOP BANNER ── -->
+  <div class="top-banner">
+    <span class="brand">AI Central Brief</span>
+    <span class="series-tag">실전 가이드 시리즈</span>
+  </div>
+
+  <!-- ── SERIES NAV ── -->
+  <div class="series-nav">
+    <span class="nav-label">Series</span>
+    <span class="pill">01 · 한도가 부족한 이유</span>
+    <span class="pill">02 · 채팅창 vs Claude Code</span>
+    <span class="pill active">03 · 지금 읽는 글</span>
+  </div>
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="kicker">Claude 실전 가이드 · 3편</div>
+    <h1>토큰을 아끼면<br><em>Claude Pro</em>가<br>2배로 늘어난다</h1>
+    <p class="subtitle">
+      클로드 앱 사용 핵심 꿀팁 — 설정을 건드리지 않아도 된다.
+      오늘 당장 바꿀 수 있는 습관 5가지면 충분하다.
+    </p>
+  </div>
+
+  <!-- ── HOOK SECTION (orange) ── -->
+  <div class="hook-section">
+    <p class="hook-text">설정 하나, 습관 하나가<br>사용량을 두 배로 만든다.</p>
+    <p class="hook-attr">AI Central Brief · 실전 가이드 핵심 인사이트</p>
+  </div>
+
+  <!-- ── INTRO ── -->
+  <div class="section">
+    <div class="section-label">공감 훅</div>
+    <h2 class="section-title">"어? 벌써 한도가 다 찼어?"</h2>
+    <p class="lead-text">
+      Claude Pro를 처음 쓰는 분들이 가장 많이 하는 말이다.
+      그런데 대부분의 경우, 한도가 부족한 게 아니다.
+      <strong>사용 방식이 비효율적인 것이다.</strong>
+    </p>
+    <p class="lead-text" style="margin-bottom:0">
+      Claude는 대화를 쌓을수록, 질문이 길수록, 요청이 모호할수록
+      더 많은 처리를 한다. 바꿔 말하면 — 습관만 조금 바꿔도
+      같은 Pro 계정으로 지금보다 훨씬 오래, 더 풍성하게 쓸 수 있다.
+      아래 5가지 습관을 보고 자신의 패턴을 점검해 보자.
+    </p>
+  </div>
+
+  <!-- ── HABITS ── -->
+  <div class="section">
+    <div class="section-label">잘못된 습관 5가지</div>
+
+    <div class="habit-list">
+
+      <!-- 01 -->
+      <div class="habit-card">
+        <div class="habit-card-header">
+          <span class="habit-number">01</span>
+          <div class="habit-title">
+            한 번에 모든 걸 몰아서 묻는 습관
+            <span class="reason">→ 질문이 많을수록 처리량도 그대로 곱해진다</span>
+          </div>
+        </div>
+        <div class="habit-card-body">
+          <div class="compare-row">
+            <div class="compare-box bad">
+              <div class="compare-label">❌ 이렇게 하면</div>
+              <div class="compare-body">
+                "이 글 요약해줘. 제목도 5개 만들어줘. 영어로도 번역해줘.
+                어떤 SNS에 올리면 좋을지도 추천해줘."
+              </div>
+            </div>
+            <div class="compare-box good">
+              <div class="compare-label">✅ 이렇게 바꾸면</div>
+              <div class="compare-body">
+                "이 글 3줄로 요약해줘."<br>
+                → 결과 보고 → "좋아, 제목 5개만."
+                <br><br>
+                <strong>한 번에 하나씩.</strong>
+              </div>
+            </div>
+          </div>
+          <div class="habit-insight">
+            요청이 4개면 Claude는 4개 분량의 답을 동시에 만든다.
+            하나씩 확인하며 이어가는 게 품질도, 효율도 모두 낫다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="habit-card">
+        <div class="habit-card-header">
+          <span class="habit-number">02</span>
+          <div class="habit-title">
+            같은 대화창에 계속 쌓는 습관
+            <span class="reason">→ 긴 대화 = 매 답변마다 전체를 다시 읽는 비용</span>
+          </div>
+        </div>
+        <div class="habit-card-body">
+          <div class="compare-row">
+            <div class="compare-box bad">
+              <div class="compare-label">❌ 이렇게 하면</div>
+              <div class="compare-body">
+                어제 쓴 대화, 오늘도 같은 창에 이어서 계속 질문한다.
+                100번 주고받은 창에서 또 묻는다.
+              </div>
+            </div>
+            <div class="compare-box good">
+              <div class="compare-label">✅ 이렇게 바꾸면</div>
+              <div class="compare-body">
+                주제가 바뀌면 <strong>새 대화창을 연다.</strong><br>
+                하나의 창은 하나의 주제로만. 30번 넘으면 새로 시작.
+              </div>
+            </div>
+          </div>
+          <div class="habit-insight">
+            Claude는 답할 때마다 대화 전체를 다시 읽는다.
+            오래된 내용이 쌓일수록 매번 그 비용이 더해진다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="habit-card">
+        <div class="habit-card-header">
+          <span class="habit-number">03</span>
+          <div class="habit-title">
+            막연하게 "다시 써줘" 하는 습관
+            <span class="reason">→ 전체 재작성 = 처음부터 다시 만드는 것</span>
+          </div>
+        </div>
+        <div class="habit-card-body">
+          <div class="compare-row">
+            <div class="compare-box bad">
+              <div class="compare-label">❌ 이렇게 하면</div>
+              <div class="compare-body">
+                "좀 더 자연스럽게 다시 써줘."<br>
+                "더 좋게 다시 해줘."
+                결과가 마음에 안 들면 또 "다시."
+              </div>
+            </div>
+            <div class="compare-box good">
+              <div class="compare-label">✅ 이렇게 바꾸면</div>
+              <div class="compare-body">
+                "세 번째 문단 첫 문장만 더 부드럽게."<br>
+                "이 단어를 <strong>더 일상적인 표현</strong>으로 바꿔줘."
+              </div>
+            </div>
+          </div>
+          <div class="habit-insight">
+            수정은 범위를 좁힐수록 정확해지고, 비용도 줄어든다.
+            "어디를 왜 바꾸고 싶은가"를 먼저 정하는 것이 핵심이다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="habit-card">
+        <div class="habit-card-header">
+          <span class="habit-number">04</span>
+          <div class="habit-title">
+            긴 텍스트를 통째로 붙여넣는 습관
+            <span class="reason">→ 읽지 않을 내용도 전부 처리 비용에 포함된다</span>
+          </div>
+        </div>
+        <div class="habit-card-body">
+          <div class="compare-row">
+            <div class="compare-box bad">
+              <div class="compare-label">❌ 이렇게 하면</div>
+              <div class="compare-body">
+                긴 블로그 글, 보고서 전체를 복붙하고 "이거 요약해줘"
+                한다. 1만 자짜리 문서를 통째로 넣는다.
+              </div>
+            </div>
+            <div class="compare-box good">
+              <div class="compare-label">✅ 이렇게 바꾸면</div>
+              <div class="compare-body">
+                핵심 단락만 오려서 붙이거나,<br>
+                <strong>"결론 부분만" "3~5단락만"</strong>이라고 먼저 잘라서 넣는다.
+              </div>
+            </div>
+          </div>
+          <div class="habit-insight">
+            Claude에게 들어가는 내용이 적을수록 처리가 가볍다.
+            필요한 부분만 정확히 주는 것이 가장 좋은 습관이다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="habit-card">
+        <div class="habit-card-header">
+          <span class="habit-number">05</span>
+          <div class="habit-title">
+            답변을 받자마자 바로 또 묻는 습관
+            <span class="reason">→ 활용하지 않고 소비만 하면 한도가 빠르게 닳는다</span>
+          </div>
+        </div>
+        <div class="habit-card-body">
+          <div class="compare-row">
+            <div class="compare-box bad">
+              <div class="compare-label">❌ 이렇게 하면</div>
+              <div class="compare-body">
+                답을 읽지도 않고 바로 "그럼 이건?" "또 다른 건?"
+                연속으로 질문을 쏟아낸다.
+              </div>
+            </div>
+            <div class="compare-box good">
+              <div class="compare-label">✅ 이렇게 바꾸면</div>
+              <div class="compare-body">
+                답을 먼저 <strong>읽고 활용한다.</strong> 그 다음에
+                실제로 필요한 것만 다시 묻는다.
+              </div>
+            </div>
+          </div>
+          <div class="habit-insight">
+            "더 다양하게 줘", "또 다른 버전"은 Claude 입장에서
+            새 작업이다. 받은 것을 먼저 써보는 것이 한도를 아끼는 가장 쉬운 방법이다.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.habit-list -->
+  </div><!-- /.section -->
+
+  <!-- ── CHECKLIST ── -->
+  <div class="section">
+    <div class="section-label">오늘 당장 바꿀 행동</div>
+    <div class="checklist-wrap">
+      <p class="checklist-title">지금 바로 실천할 3가지</p>
+      <p class="checklist-sub">읽고 나서 5분 안에 할 수 있는 것들</p>
+
+      <div class="checklist-item">
+        <div class="check-num">1</div>
+        <div class="check-content">
+          <div class="check-action">오늘 대화창이 길면, 지금 새 창을 하나 연다</div>
+          <div class="check-detail">
+            현재 창이 30번 이상 이어졌다면 새 주제는 새 창에서 시작하자.
+            지금 당장 할 수 있다.
+          </div>
+        </div>
+      </div>
+
+      <div class="checklist-item">
+        <div class="check-num">2</div>
+        <div class="check-content">
+          <div class="check-action">다음 질문 전에 "하나만 묻는다"고 결심한다</div>
+          <div class="check-detail">
+            요청하고 싶은 게 3개라면, 그 중 가장 중요한 것 하나만 먼저.
+            나머지는 결과 보고 나서.
+          </div>
+        </div>
+      </div>
+
+      <div class="checklist-item">
+        <div class="check-num">3</div>
+        <div class="check-content">
+          <div class="check-action">"다시 써줘" 대신 "어디를 어떻게"를 먼저 쓴다</div>
+          <div class="check-detail">
+            마음에 안 드는 이유를 한 줄로 써보자. "더 자연스럽게" 대신
+            "두 번째 문장이 어색하니 구어체로"처럼.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── BOTTOM CTA ── -->
+  <div class="bottom-banner">
+    <div class="icon">✉️</div>
+    <div class="banner-text">
+      <div class="banner-title">AI Central Brief 뉴스레터 구독</div>
+      <div class="banner-desc">
+        매주 Claude를 더 잘 쓰는 법, AI 툴 실전 인사이트를 정리해서 보내드립니다.
+        1편·2편도 아카이브에서 읽을 수 있어요.
+      </div>
+      <a href="https://maily.so/aicentralbrief" class="banner-link" target="_blank">maily.so/aicentralbrief →</a>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="footer">
+    <span class="footer-brand">AI Central Brief</span>
+    <span class="footer-issue">Guide · Vol.03</span>
+  </div>
+
+</div><!-- /.wrapper -->
+</body>
+</html>
