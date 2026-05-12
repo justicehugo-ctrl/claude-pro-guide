@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent View — Claude Code 새 기능 해설</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+KR:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --card: #161a23;
+    --border: #252b38;
+    --accent: #e07b39;
+    --accent2: #4fc3a1;
+    --accent3: #7b8cde;
+    --text: #dde3ef;
+    --muted: #6b7585;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Noto Sans KR', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    text-align: center;
+    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(224,123,57,.15) 0%, transparent 70%);
+  }
+  .hero-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .2em;
+    color: var(--accent);
+    border: 1px solid rgba(224,123,57,.4);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    animation: fadeUp .6s ease both;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.2;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    margin: 20px auto 0;
+    max-width: 560px;
+    font-size: 1.05rem;
+    color: var(--muted);
+    font-weight: 300;
+    animation: fadeUp .7s .2s ease both;
+  }
+  .hero-date {
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    animation: fadeUp .7s .3s ease both;
+  }
+
+  /* ── GRID LAYOUT ── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 28px;
+  }
+
+  /* ── PROBLEM CARD ── */
+  .problem-section {
+    margin-bottom: 60px;
+  }
+  .problem-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .chaos-tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    position: relative;
+    animation: fadeUp .5s ease both;
+  }
+  .chaos-tab:nth-child(2) { animation-delay: .1s; }
+  .chaos-tab:nth-child(3) { animation-delay: .2s; }
+  .chaos-tab-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .chaos-tab-code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #aaa;
+    line-height: 1.8;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+  }
+  .dot-spin { background: var(--accent); animation: pulse 1.2s ease infinite; }
+  .dot-wait { background: var(--accent3); }
+  .dot-done { background: var(--accent2); }
+
+  .problem-text {
+    background: linear-gradient(135deg, rgba(224,123,57,.08), rgba(224,123,57,.03));
+    border: 1px solid rgba(224,123,57,.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-size: .95rem;
+    color: var(--muted);
+  }
+  .problem-text strong { color: var(--text); }
+
+  /* ── WHAT IS IT ── */
+  .what-section {
+    margin-bottom: 60px;
+  }
+  .terminal-mock {
+    background: #0d1117;
+    border: 1px solid #252b38;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .terminal-bar {
+    background: #1c2029;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .t-dot { width:10px;height:10px;border-radius:50%; }
+  .t-red{background:#ff5f57;} .t-yellow{background:#febc2e;} .t-green{background:#28c840;}
+  .terminal-title { font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px; }
+  .terminal-body {
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 2;
+  }
+  .t-prompt { color: var(--accent2); }
+  .t-cmd { color: var(--text); }
+  .t-comment { color: var(--muted); }
+  .t-header { color: var(--accent3); font-weight: bold; margin: 8px 0 4px; }
+  .t-row { display:flex; gap:16px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+  .t-row:last-child { border:none; }
+  .t-status { min-width: 90px; }
+  .t-working { color: var(--accent); }
+  .t-waiting { color: var(--accent3); }
+  .t-done-t { color: var(--accent2); }
+  .t-task { color: #ccc; flex:1; font-size:12px; }
+  .t-time { color: var(--muted); font-size: 11px; }
+  .t-cursor { display:inline-block; width:8px;height:14px;background:var(--accent2);animation:blink 1s step-end infinite;vertical-align:middle; }
+
+  /* ── HOW TO USE ── */
+  .steps-section { margin-bottom: 60px; }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    transition: border-color .2s, transform .2s;
+  }
+  .step-card:hover {
+    border-color: rgba(224,123,57,.4);
+    transform: translateY(-2px);
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: rgba(224,123,57,.25);
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .step-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .step-body { font-size: .875rem; color: var(--muted); line-height: 1.7; }
+  .kbd {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: #222;
+    border: 1px solid #444;
+    border-bottom: 2px solid #555;
+    border-radius: 4px;
+    padding: 1px 7px;
+    color: var(--accent2);
+    margin: 0 2px;
+  }
+  .code-inline {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: rgba(79,195,161,.1);
+    color: var(--accent2);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  /* ── SHORTCUTS ── */
+  .shortcuts-section { margin-bottom: 60px; }
+  .shortcut-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+  }
+  .shortcut-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .15em;
+    color: var(--muted);
+    text-align: left;
+    padding: 0 16px 12px;
+  }
+  .shortcut-table td {
+    padding: 12px 16px;
+    background: var(--card);
+    font-size: .875rem;
+  }
+  .shortcut-table td:first-child { border-radius: 8px 0 0 8px; }
+  .shortcut-table td:last-child { border-radius: 0 8px 8px 0; }
+  .shortcut-table tr td { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .shortcut-table tr td:first-child { border-left: 1px solid var(--border); }
+  .shortcut-table tr td:last-child { border-right: 1px solid var(--border); }
+  .shortcut-table td .td-desc { color: var(--muted); font-size: .8rem; }
+
+  /* ── WHERE AVAILABLE ── */
+  .where-section { margin-bottom: 60px; }
+  .where-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .where-card {
+    border-radius: 12px;
+    padding: 24px 20px;
+    text-align: center;
+    border: 1px solid;
+  }
+  .where-card.yes {
+    background: rgba(79,195,161,.06);
+    border-color: rgba(79,195,161,.3);
+  }
+  .where-card.no {
+    background: rgba(255,90,90,.04);
+    border-color: rgba(255,90,90,.2);
+  }
+  .where-icon { font-size: 28px; margin-bottom: 12px; }
+  .where-name { font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
+  .where-mono { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-bottom: 10px; }
+  .where-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 20px;
+  }
+  .badge-yes { background: rgba(79,195,161,.2); color: var(--accent2); }
+  .badge-no  { background: rgba(255,90,90,.15); color: #ff7b7b; }
+
+  /* ── INSTALL ── */
+  .install-section { margin-bottom: 60px; }
+  .install-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+  }
+  .install-step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 28px;
+  }
+  .install-step:last-child { margin-bottom: 0; }
+  .install-num {
+    min-width: 36px;
+    height: 36px;
+    background: rgba(224,123,57,.15);
+    border: 1px solid rgba(224,123,57,.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .install-content { flex: 1; }
+  .install-title { font-weight: 700; margin-bottom: 8px; font-size: .95rem; }
+  .install-cmd {
+    background: #0d1117;
+    border: 1px solid #252b38;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent2);
+    margin-top: 8px;
+  }
+  .install-note { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+
+  /* ── SUMMARY ── */
+  .summary-section {
+    background: linear-gradient(135deg, rgba(79,195,161,.06), rgba(123,140,222,.06));
+    border: 1px solid rgba(79,195,161,.2);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .summary-section h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 16px; }
+  .summary-section p { color: var(--muted); max-width: 520px; margin: 0 auto; font-size: .95rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 32px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:.3; }
+  }
+  @keyframes blink {
+    0%,100% { opacity:1; } 50% { opacity:0; }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .problem-visual { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .where-grid { grid-template-columns: 1fr; }
+    .hero { padding: 50px 20px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">RESEARCH PREVIEW · 2026.05.11</div>
+  <h1>Claude Code<br><span>Agent View</span></h1>
+  <p class="hero-sub">여러 AI를 동시에 굴리면서도 내 머릿속이 폭발하지 않는 방법</p>
+  <p class="hero-date">Claude Code v2.1.139 이상 필요 · 터미널(외부 터미널) 전용 기능</p>
+</div>
+
+<div class="container">
+
+  <!-- ── 1. 문제: 왜 필요한가 ── -->
+  <section class="problem-section">
+    <div class="section-label">// WHY IT EXISTS</div>
+    <div class="section-title">기존의 문제: 탭 지옥 🔥</div>
+
+    <div class="problem-visual">
+      <div class="chaos-tab">
+        <div class="chaos-tab-title">터미널 탭 1 — 로그인 기능</div>
+        <div class="chaos-tab-code">
+          <span class="status-dot dot-spin"></span>작업 중…<br>
+          파일 수정 중<br>
+          테스트 실행 중
+        </div>
+      </div>
+      <div class="chaos-tab">
+        <div class="chaos-tab-title">터미널 탭 2 — DB 설계</div>
+        <div class="chaos-tab-code">
+          <span class="status-dot dot-wait"></span>내 답변 대기<br>
+          <span style="color:var(--accent3)">❓ 질문이 있어요!</span><br>
+          (나는 모름)
+        </div>
+      </div>
+      <div class="chaos-tab">
+        <div class="chaos-tab-title">터미널 탭 3 — API 연동</div>
+        <div class="chaos-tab-code">
+          <span class="status-dot dot-done"></span>완료<br>
+          (언제 끝났지?)<br>
+          (확인 안 했음)
+        </div>
+      </div>
+    </div>
+
+    <div class="problem-text">
+      <strong>Claude Code로 여러 작업을 동시에 시키면</strong> — 탭을 5개 열어두고, 어디가 기다리는지 일일이 클릭해서 확인해야 했어요. 
+      멘탈 탭도 같이 터집니다. Agent View는 이걸 <strong>하나의 화면으로 통합</strong>합니다.
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ── 2. 뭔가요 ── -->
+  <section class="what-section">
+    <div class="section-label">// WHAT IS IT</div>
+    <div class="section-title">한 눈에 보는 AI 관제탑</div>
+
+    <div class="terminal-mock">
+      <div class="terminal-bar">
+        <div class="t-dot t-red"></div>
+        <div class="t-dot t-yellow"></div>
+        <div class="t-dot t-green"></div>
+        <div class="terminal-title">터미널(외부 터미널) — claude agents</div>
+      </div>
+      <div class="terminal-body">
+        <div style="margin-bottom:16px">
+          <span class="t-prompt">$</span> <span class="t-cmd">claude agents</span>
+        </div>
+        <div class="t-header">◆ AGENT VIEW — 실행 중인 세션</div>
+        <div class="t-row">
+          <span class="t-status t-working">⟳  작업 중</span>
+          <span class="t-task">로그인 기능 구현</span>
+          <span class="t-time">2분 전</span>
+        </div>
+        <div class="t-row">
+          <span class="t-status t-waiting">❓  대기 중</span>
+          <span class="t-task">DB 스키마 — 내 답변 필요!</span>
+          <span class="t-time">5분 전</span>
+        </div>
+        <div class="t-row">
+          <span class="t-status t-done-t">✓  완료</span>
+          <span class="t-task">API 엔드포인트 설계</span>
+          <span class="t-time">11분 전</span>
+        </div>
+        <div class="t-row">
+          <span class="t-status" style="color:var(--muted)">·  대기</span>
+          <span class="t-task">테스트 코드 작성</span>
+          <span class="t-time">15분 전</span>
+        </div>
+        <br>
+        <span class="t-prompt">▶</span> <span class="t-cursor"></span>
+        <div class="t-comment" style="margin-top:8px">Press SPACE to peek · ENTER to attach · ESC to exit</div>
+      </div>
+    </div>
+
+    <p style="color:var(--muted);font-size:.9rem;">
+      이게 Agent View입니다. AI 여러 개가 지금 뭐 하는지, 누가 내 답변을 기다리는지,
+      누가 이미 끝났는지 — 한 화면에서 전부 확인합니다.
+    </p>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ── 3. 핵심 개념 ── -->
+  <section class="steps-section">
+    <div class="section-label">// HOW IT WORKS</div>
+    <div class="section-title">4가지 핵심 개념만 알면 됩니다</div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-title">🚀 새 에이전트 시작</div>
+        <div class="step-body">
+          Agent View 하단 입력창에 할 일을 입력하고 엔터. 새 세션이 테이블에 행으로 추가됩니다.
+          AI가 백그라운드에서 혼자 작업을 시작해요.
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-title">👁 들여다보기 (Peek)</div>
+        <div class="step-body">
+          <kbd class="kbd">Space</kbd> 를 누르면 해당 세션의 최신 상태를 오른쪽 패널에서 확인.
+          세션 안으로 들어가지 않고도 진행 상황을 볼 수 있어요.
+          짧게 답변도 패널에서 바로 할 수 있어요.
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-title">🔗 접속하기 (Attach)</div>
+        <div class="step-body">
+          <kbd class="kbd">Enter</kbd> 또는 <kbd class="kbd">→</kbd> 를 누르면 해당 세션으로 완전히 들어감.
+          내가 자리를 비운 동안 무슨 일이 있었는지 Claude가 요약해줍니다.
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-title">⬅ 나오기 (Detach)</div>
+        <div class="step-body">
+          세션 안에서 <kbd class="kbd">←</kbd> 를 누르면 Agent View로 복귀.
+          <strong>세션은 계속 실행됩니다.</strong> 내가 나와도 AI는 멈추지 않아요.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ── 4. 단축키 ── -->
+  <section class="shortcuts-section">
+    <div class="section-label">// KEYBOARD SHORTCUTS</div>
+    <div class="section-title">외울 필요 없는 필수 단축키</div>
+
+    <table class="shortcut-table">
+      <thead>
+        <tr>
+          <th>키</th>
+          <th>하는 일</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="code-inline">claude agents</span></td>
+          <td>
+            터미널(외부 터미널)에서 Agent View 열기
+            <div class="td-desc">Claude Code가 설치된 터미널에서 실행</div>
+          </td>
+        </tr>
+        <tr>
+          <td><kbd class="kbd">←</kbd> (빈 프롬프트에서)</td>
+          <td>
+            Agent View로 돌아가기
+            <div class="td-desc">세션을 종료하지 않고 관제탑으로 복귀</div>
+          </td>
+        </tr>
+        <tr>
+          <td><kbd class="kbd">Space</kbd></td>
+          <td>
+            선택 세션 들여다보기 (Peek)
+            <div class="td-desc">풀스크린 진입 없이 상태 확인</div>
+          </td>
+        </tr>
+        <tr>
+          <td><kbd class="kbd">Enter</kbd> / <kbd class="kbd">→</kbd></td>
+          <td>
+            선택 세션에 완전히 접속
+            <div class="td-desc">일반 Claude Code 대화처럼 작동</div>
+          </td>
+        </tr>
+        <tr>
+          <td><kbd class="kbd">Alt</kbd>+<kbd class="kbd">1~9</kbd></td>
+          <td>
+            N번째 세션에 바로 접속
+            <div class="td-desc">마우스 없이 빠른 이동</div>
+          </td>
+        </tr>
+        <tr>
+          <td><kbd class="kbd">Esc</kbd></td>
+          <td>
+            Agent View 종료 (세션은 유지)
+            <div class="td-desc">나가도 백그라운드에서 AI는 계속 작업</div>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="code-inline">/bg</span></td>
+          <td>
+            현재 세션을 백그라운드로 보내기
+            <div class="td-desc">세션 안에서 입력 → Agent View에 등록됨</div>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="code-inline">/stop</span></td>
+          <td>
+            세션 완전 종료
+            <div class="td-desc">더 이상 필요 없는 세션 끝내기</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ── 5. 어디서 쓸 수 있나 ── -->
+  <section class="where-section">
+    <div class="section-label">// AVAILABILITY</div>
+    <div class="section-title">채팅창? 코워크창? 코드창? 어디서 되나요</div>
+
+    <div class="where-grid">
+      <div class="where-card no">
+        <div class="where-icon">💬</div>
+        <div class="where-name">채팅창</div>
+        <div class="where-mono">claude.ai</div>
+        <div class="where-badge badge-no">❌ 사용 불가</div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:12px">브라우저 채팅 인터페이스. Agent View는 CLI 전용이라 여기엔 없어요.</p>
+      </div>
+
+      <div class="where-card no">
+        <div class="where-icon">🤝</div>
+        <div class="where-name">코워크 창</div>
+        <div class="where-mono">Cowork (데스크탑)</div>
+        <div class="where-badge badge-no">❌ 사용 불가</div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:12px">코워크는 별개 앱입니다. Agent View CLI와 연결되지 않아요.</p>
+      </div>
+
+      <div class="where-card yes">
+        <div class="where-icon">⌨️</div>
+        <div class="where-name">Claude Code 창</div>
+        <div class="where-mono">터미널(외부 터미널) 또는 Claude Code CLI</div>
+        <div class="where-badge badge-yes">✅ 사용 가능</div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:12px">Claude Code를 실행하는 터미널(외부 터미널)에서만 작동. 여기가 홈입니다.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;padding:16px 20px;background:rgba(123,140,222,.08);border:1px solid rgba(123,140,222,.2);border-radius:10px;font-size:.875rem;color:var(--muted);">
+      💡 <strong style="color:var(--text)">한 줄 요약:</strong>
+      Agent View는 <strong style="color:var(--accent)">터미널(외부 터미널)의 Claude Code CLI 전용</strong> 기능입니다.
+      claude.ai 채팅창이나 코워크에서는 사용할 수 없어요.
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ── 6. 시작 방법 ── -->
+  <section class="install-section">
+    <div class="section-label">// GET STARTED</div>
+    <div class="section-title">지금 바로 써보려면</div>
+
+    <div class="install-box">
+      <div class="install-step">
+        <div class="install-num">1</div>
+        <div class="install-content">
+          <div class="install-title">버전 확인</div>
+          <div class="install-cmd">claude --version</div>
+          <div class="install-note">v2.1.139 이상이어야 합니다. 낮으면 2단계로 업데이트하세요.</div>
+        </div>
+      </div>
+
+      <div class="install-step">
+        <div class="install-num">2</div>
+        <div class="install-content">
+          <div class="install-title">Claude Code 업데이트</div>
+          <div class="install-cmd">npm install -g @anthropic-ai/claude-code</div>
+          <div class="install-note">이미 최신 버전이면 건너뜁니다.</div>
+        </div>
+      </div>
+
+      <div class="install-step">
+        <div class="install-num">3</div>
+        <div class="install-content">
+          <div class="install-title">Agent View 열기</div>
+          <div class="install-cmd">claude agents</div>
+          <div class="install-note">또는 Claude Code 세션 안에서 빈 프롬프트에 ← 키를 눌러도 됩니다.</div>
+        </div>
+      </div>
+
+      <div class="install-step">
+        <div class="install-num">4</div>
+        <div class="install-content">
+          <div class="install-title">플랜 확인</div>
+          <div class="install-cmd" style="color:var(--accent3)">Pro · Max · Team · Enterprise · API 플랜 모두 사용 가능</div>
+          <div class="install-note">일반 rate limit이 그대로 적용됩니다. 요금이 추가로 발생하지 않아요.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SUMMARY ── -->
+  <div class="summary-section">
+    <h2>한 줄 정리</h2>
+    <p>
+      Agent View는 "AI 4명한테 동시에 일 시키면서 내가 뭘 해야 할지 까먹지 않게 해주는 관제탑"입니다.<br><br>
+      <strong style="color:var(--accent2)">터미널(외부 터미널)에서 <span style="font-family:monospace">claude agents</span> 입력 한 번으로 시작하세요.</strong>
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  Claude Code Agent View — Research Preview · 출시일 2026.05.11<br>
+  claude.com/blog/agent-view-in-claude-code · v2.1.139+
+</footer>
+
+</body>
+</html>
